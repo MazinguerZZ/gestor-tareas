@@ -21,6 +21,7 @@ public final class ApplicationTest {
                 "  add task <project name> <task description>",
                 "  check <task ID>",
                 "  uncheck <task ID>",
+                "  deadline <task ID> <yyyy-MM-dd>",
                 ""),
                 execute("help"));
     }
@@ -62,6 +63,18 @@ public final class ApplicationTest {
         assertEquals(output(
                 "Could not find a project with the name \"nada\"."),
                 execute("add task nada Algo"));
+    }
+
+    @Test
+    public void setsADeadlineOnATask() {
+        assertEquals("", execute("add project casa", "add task casa Comprar pan", "deadline 1 2026-12-24"));
+    }
+
+    @Test
+    public void warnsIfTheTaskDoesNotExistOnDeadline() {
+        assertEquals(output(
+                "Could not find a task with an ID of 42."),
+                execute("deadline 42 2026-12-24"));
     }
 
     /** Ejecuta los comandos (seguidos de "quit") y devuelve lo que sale por consola, sin los "> " de espera. */
