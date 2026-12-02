@@ -1,28 +1,30 @@
 package com.codurance.training.tasks;
 
 import com.codurance.training.tasks.domain.Description;
+import com.codurance.training.tasks.domain.BusinessError;
 import com.codurance.training.tasks.domain.TaskId;
-import com.codurance.training.tasks.domain.Task;
+import com.codurance.training.tasks.domain.ProjectsReport;
+import com.codurance.training.tasks.domain.ProjectName;
+import com.codurance.training.tasks.domain.Projects;
+import com.codurance.training.tasks.records.ProjectRecord;
 import com.codurance.training.tasks.records.TaskRecord;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
+/**
+ * Punto de entrada de la aplicación y única clase que conoce la consola (infraestructura):
+ * lee los comandos, los traduce a llamadas al dominio y escribe los resultados.
+ * Aquí sí se usan tipos primitivos, porque es la frontera con el exterior.
+ */
 public final class TaskList {
     private static final String QUIT = "quit";
 
-    private final Map<String, List<Task>> tasks = new LinkedHashMap<>();
-    private final BufferedReader in;
-    private final PrintWriter out;
-
-    private long lastId = 0;
+    private final Projects projects = new Projects();
+    private final BufferedReader input;
+    private final PrintWriter output;
 
     public static void main(String[] args) throws Exception {
         new TaskList().run();
@@ -32,18 +34,18 @@ public final class TaskList {
         this(new BufferedReader(new InputStreamReader(System.in)), new PrintWriter(System.out));
     }
 
-    public TaskList(BufferedReader in, PrintWriter out) {
-        this.in = in;
-        this.out = out;
+    public TaskList(BufferedReader input, PrintWriter output) {
+        this.input = input;
+        this.output = output;
     }
 
     public void run() {
         while (true) {
-            out.print("> ");
-            out.flush();
+            output.print("> ");
+            output.flush();
             String command;
             try {
-                command = in.readLine();
+                command = input.readLine();
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
@@ -55,109 +57,105 @@ public final class TaskList {
     }
 
     private void execute(String commandLine) {
-        String[] commandRest = commandLine.split(" ", 2);
-        String command = commandRest[0];
+        String[] commandAndRest = commandLine.split(" ", 2);
+        String command = commandAndRest[0];
         switch (command) {
             case "show":
                 show();
                 break;
             case "add":
-                add(commandRest[1]);
+                add(commandAndRest[1]);
                 break;
             case "check":
-                check(commandRest[1]);
+                check(commandAndRest[1]);
                 break;
             case "uncheck":
-                uncheck(commandRest[1]);
+                uncheck(commandAndRest[1]);
                 break;
             case "help":
                 help();
                 break;
             default:
-                error(command);
+                unknownCommand(command);
                 break;
         }
     }
 
     private void show() {
-        for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
-            out.println(project.getKey());
-            for (Task task : project.getValue()) {
-                TaskRecord record = task.toRecord();
-                out.printf("    [%c] %s: %s%n", (record.isDone() ? 'x' : ' '), record.getId(), record.getDescription());
-            }
-            out.println();
-        }
+        projects.report(new Console());
     }
 
     private void add(String commandLine) {
-        String[] subcommandRest = commandLine.split(" ", 2);
-        String subcommand = subcommandRest[0];
+        String[] subcommandAndRest = commandLine.split(" ", 2);
+        String subcommand = subcommandAndRest[0];
         if (subcommand.equals("project")) {
-            addProject(subcommandRest[1]);
+            addProject(subcommandAndRest[1]);
         } else if (subcommand.equals("task")) {
-            String[] projectTask = subcommandRest[1].split(" ", 2);
-            addTask(projectTask[0], projectTask[1]);
+            String[] projectAndTask = subcommandAndRest[1].split(" ", 2);
+            addTask(projectAndTask[0], projectAndTask[1]);
         }
     }
 
     private void addProject(String name) {
-        tasks.put(name, new ArrayList<Task>());
+        projects.addProject(new ProjectName(name));
     }
 
     private void addTask(String project, String description) {
-        List<Task> projectTasks = tasks.get(project);
-        if (projectTasks == null) {
-            out.printf("Could not find a project with the name \"%s\".", project);
-            out.println();
-            return;
+        try {
+            projects.addTask(new ProjectName(project), new Description(description));
+        } catch (BusinessError e) {
+            output.printf("Could not find a project with the name \"%s\".", project);
+            output.println();
         }
-        projectTasks.add(new Task(new TaskId(nextId()), new Description(description)));
     }
 
-    private void check(String idString) {
-        setDone(idString, true);
-    }
-
-    private void uncheck(String idString) {
-        setDone(idString, false);
-    }
-
-    private void setDone(String idString, boolean done) {
-        int id = Integer.parseInt(idString);
-        for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
-            for (Task task : project.getValue()) {
-                Optional<Task> found = task.withId(new TaskId(id));
-                if (found.isPresent()) {
-                    if (done) {
-                        found.get().check();
-                    } else {
-                        found.get().uncheck();
-                    }
-                    return;
-                }
-            }
+    private void check(String idText) {
+        int id = Integer.parseInt(idText);
+        try {
+            projects.check(new TaskId(id));
+        } catch (BusinessError e) {
+            taskNotFound(id);
         }
-        out.printf("Could not find a task with an ID of %d.", id);
-        out.println();
+    }
+
+    private void uncheck(String idText) {
+        int id = Integer.parseInt(idText);
+        try {
+            projects.uncheck(new TaskId(id));
+        } catch (BusinessError e) {
+            taskNotFound(id);
+        }
+    }
+
+    private void taskNotFound(int id) {
+        output.printf("Could not find a task with an ID of %d.", id);
+        output.println();
     }
 
     private void help() {
-        out.println("Commands:");
-        out.println("  show");
-        out.println("  add project <project name>");
-        out.println("  add task <project name> <task description>");
-        out.println("  check <task ID>");
-        out.println("  uncheck <task ID>");
-        out.println();
+        output.println("Commands:");
+        output.println("  show");
+        output.println("  add project <project name>");
+        output.println("  add task <project name> <task description>");
+        output.println("  check <task ID>");
+        output.println("  uncheck <task ID>");
+        output.println();
     }
 
-    private void error(String command) {
-        out.printf("I don't know what the command \"%s\" is.", command);
-        out.println();
+    private void unknownCommand(String command) {
+        output.printf("I don't know what the command \"%s\" is.", command);
+        output.println();
     }
 
-    private long nextId() {
-        return ++lastId;
+    /** Escribe en la consola los proyectos que le entrega el dominio. */
+    private final class Console implements ProjectsReport {
+        @Override
+        public void project(ProjectRecord project) {
+            output.println(project.getName());
+            for (TaskRecord task : project.getTasks()) {
+                output.printf("    [%c] %s: %s%n", (task.isDone() ? 'x' : ' '), task.getId(), task.getDescription());
+            }
+            output.println();
+        }
     }
 }

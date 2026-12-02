@@ -1,0 +1,59 @@
+package com.codurance.training.tasks.domain;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+
+/** Raíz del modelo: conoce todos los proyectos y sus tareas, reparte los IDs y ejecuta las órdenes. */
+public final class Projects {
+    private final Map<ProjectName, Project> projects = new LinkedHashMap<>();
+    private long lastId = 0;
+
+    public void addProject(ProjectName name) {
+        projects.put(name, new Project(name));
+    }
+
+    /** Agrega una tarea cuyo ID es el siguiente número libre. */
+    public void addTask(ProjectName projectName, Description description) {
+        Project project = findProject(projectName);
+        lastId++;
+        TaskId id = new TaskId(lastId);
+        project.add(new Task(id, description));
+    }
+
+    public void check(TaskId id) {
+        findTask(id).check();
+    }
+
+    public void uncheck(TaskId id) {
+        findTask(id).uncheck();
+    }
+
+    public void report(ProjectsReport report) {
+        for (Project project : projects.values()) {
+            report.project(project.toRecord());
+        }
+    }
+
+    private Project findProject(ProjectName name) {
+        Project project = projects.get(name);
+        if (project == null) {
+            throw BusinessError.projectNotFound();
+        }
+        return project;
+    }
+
+    private Task findTask(TaskId id) {
+        return locateTask(id).orElseThrow(BusinessError::taskNotFound);
+    }
+
+    private Optional<Task> locateTask(TaskId id) {
+        for (Project project : projects.values()) {
+            Optional<Task> found = project.find(id);
+            if (found.isPresent()) {
+                return found;
+            }
+        }
+        return Optional.empty();
+    }
+}
