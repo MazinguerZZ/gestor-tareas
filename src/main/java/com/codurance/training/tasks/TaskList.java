@@ -7,6 +7,7 @@ import com.codurance.training.tasks.domain.TaskId;
 import com.codurance.training.tasks.domain.ProjectsReport;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.Projects;
+import com.codurance.training.tasks.domain.Clock;
 import com.codurance.training.tasks.records.ProjectRecord;
 import com.codurance.training.tasks.records.TaskRecord;
 
@@ -27,6 +28,7 @@ public final class TaskList {
     private final Projects projects = new Projects();
     private final BufferedReader input;
     private final PrintWriter output;
+    private final Clock clock;
 
     public static void main(String[] args) throws Exception {
         new TaskList().run();
@@ -37,8 +39,13 @@ public final class TaskList {
     }
 
     public TaskList(BufferedReader input, PrintWriter output) {
+        this(input, output, () -> LocalDate.now());
+    }
+
+    public TaskList(BufferedReader input, PrintWriter output, Clock clock) {
         this.input = input;
         this.output = output;
+        this.clock = clock;
     }
 
     public void run() {

@@ -33,6 +33,14 @@ public final class Task {
         return id.equals(otherId) ? Optional.of(this) : Optional.<Task>empty();
     }
 
+    /** La propia tarea si está pendiente y su plazo es hoy; vacío en caso contrario. */
+    public Optional<Task> isDueToday(Clock clock) {
+        if (done) {
+            return Optional.empty();
+        }
+        return deadline.flatMap(date -> date.ifDueToday(clock)).map(date -> this);
+    }
+
     public TaskRecord toRecord() {
         return new TaskRecord(id.toString(), description.toString(), done);
     }
