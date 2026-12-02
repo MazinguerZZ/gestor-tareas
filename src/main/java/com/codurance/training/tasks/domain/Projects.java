@@ -39,6 +39,12 @@ public final class Projects {
         }
     }
 
+    public void reportDueToday(Clock clock, ProjectsReport report) {
+        for (Project project : projects.values()) {
+            project.isDueToday(clock).ifPresent(report::project);
+        }
+    }
+
     private Project findProject(ProjectName name) {
         Project project = projects.get(name);
         if (project == null) {

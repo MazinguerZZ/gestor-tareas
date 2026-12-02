@@ -84,6 +84,9 @@ public final class TaskList {
             case "deadline":
                 deadline(commandAndRest[1]);
                 break;
+            case "today":
+                today();
+                break;
             case "help":
                 help();
                 break;
@@ -95,6 +98,10 @@ public final class TaskList {
 
     private void show() {
         projects.report(new Console());
+    }
+
+    private void today() {
+        projects.reportDueToday(clock, new Console());
     }
 
     private void add(String commandLine) {
@@ -162,6 +169,7 @@ public final class TaskList {
         output.println("  check <task ID>");
         output.println("  uncheck <task ID>");
         output.println("  deadline <task ID> <yyyy-MM-dd>");
+        output.println("  today");
         output.println();
     }
 

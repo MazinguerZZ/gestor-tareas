@@ -51,6 +51,18 @@ public final class ProjectsTest {
         projects.check(new TaskId(1));
     }
 
+    @Test
+    public void reportsOnlyPendingTasksDueToday() {
+        create("a", "hoy", "manana");
+        create("b", "sin plazo");
+        projects.setDeadline(new TaskId(1), new Date(TODAY));
+        projects.setDeadline(new TaskId(2), new Date(TODAY.plusDays(1)));
+
+        projects.reportDueToday(() -> TODAY, report);
+
+        assertThat(report.lines, contains("a", "[ ] 1 hoy"));
+    }
+
     private static final class Report implements ProjectsReport {
         final List<String> lines = new ArrayList<>();
 

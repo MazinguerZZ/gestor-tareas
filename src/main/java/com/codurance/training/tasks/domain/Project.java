@@ -30,6 +30,18 @@ final class Project {
         return Optional.empty();
     }
 
+    /** El proyecto solo con sus tareas pendientes que vencen hoy; vacío si no tiene ninguna. */
+    Optional<ProjectRecord> isDueToday(Clock clock) {
+        List<TaskRecord> records = new ArrayList<>();
+        for (Task task : tasks) {
+            task.isDueToday(clock).ifPresent(dueOn -> records.add(dueOn.toRecord()));
+        }
+        if (records.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(new ProjectRecord(name.toString(), records));
+    }
+
     ProjectRecord toRecord() {
         List<TaskRecord> records = new ArrayList<>();
         for (Task task : tasks) {
