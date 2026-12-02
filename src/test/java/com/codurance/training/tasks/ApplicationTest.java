@@ -6,11 +6,14 @@ import java.io.BufferedReader;
 import java.io.PrintWriter;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.time.LocalDate;
 
 import static java.lang.System.lineSeparator;
 import static org.junit.Assert.assertEquals;
 
 public final class ApplicationTest {
+    private static final LocalDate TODAY = LocalDate.of(2026, 12, 2);
+
 
     @Test
     public void showsHelp() {
@@ -22,6 +25,7 @@ public final class ApplicationTest {
                 "  check <task ID>",
                 "  uncheck <task ID>",
                 "  deadline <task ID> <yyyy-MM-dd>",
+                "  today",
                 ""),
                 execute("help"));
     }
@@ -77,11 +81,20 @@ public final class ApplicationTest {
                 execute("deadline 42 2026-12-24"));
     }
 
+    @Test
+    public void todayShowsOnlyPendingTasksDueToday() {
+        assertEquals(output(
+                "casa",
+                "    [ ] 1: Hoy",
+                ""),
+                execute("add project casa", "add task casa Hoy", "add task casa Hecha", "add task casa Manana", "add task casa Sin plazo", "deadline 1 2026-12-02", "deadline 2 2026-12-02", "deadline 3 2026-12-03", "check 2", "today"));
+    }
+
     /** Ejecuta los comandos (seguidos de "quit") y devuelve lo que sale por consola, sin los "> " de espera. */
     private static String execute(String... commands) {
         StringWriter console = new StringWriter();
         String input = String.join(lineSeparator(), commands) + lineSeparator() + "quit" + lineSeparator();
-        new TaskList(new BufferedReader(new StringReader(input)), new PrintWriter(console)).run();
+        new TaskList(new BufferedReader(new StringReader(input)), new PrintWriter(console), () -> TODAY).run();
         return console.toString().replaceAll("(?m)^(> )+", "");
     }
 
