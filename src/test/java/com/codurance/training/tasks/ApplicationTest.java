@@ -2,11 +2,10 @@ package com.codurance.training.tasks;
 
 import org.junit.Test;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.io.PrintStream;
-import java.io.UnsupportedEncodingException;
+import java.io.BufferedReader;
+import java.io.PrintWriter;
+import java.io.StringReader;
+import java.io.StringWriter;
 
 import static java.lang.System.lineSeparator;
 import static org.junit.Assert.assertEquals;
@@ -67,25 +66,10 @@ public final class ApplicationTest {
 
     /** Ejecuta los comandos (seguidos de "quit") y devuelve lo que sale por consola, sin los "> " de espera. */
     private static String execute(String... commands) {
-        InputStream originalInput = System.in;
-        PrintStream originalOutput = System.out;
-        ByteArrayOutputStream console = new ByteArrayOutputStream();
-        try {
-            System.setIn(new ByteArrayInputStream(input(commands).getBytes("UTF-8")));
-            System.setOut(new PrintStream(console, true, "UTF-8"));
-            new TaskList().run();
-            System.out.flush();
-            return console.toString("UTF-8").replaceAll("(?m)^(> )+", "");
-        } catch (UnsupportedEncodingException e) {
-            throw new IllegalStateException(e);
-        } finally {
-            System.setIn(originalInput);
-            System.setOut(originalOutput);
-        }
-    }
-
-    private static String input(String... commands) {
-        return String.join(lineSeparator(), commands) + lineSeparator() + "quit" + lineSeparator();
+        StringWriter console = new StringWriter();
+        String input = String.join(lineSeparator(), commands) + lineSeparator() + "quit" + lineSeparator();
+        new TaskList(new BufferedReader(new StringReader(input)), new PrintWriter(console)).run();
+        return console.toString().replaceAll("(?m)^(> )+", "");
     }
 
     private static String output(String... lines) {

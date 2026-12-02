@@ -1,5 +1,10 @@
 package com.codurance.training.tasks;
 
+import com.codurance.training.tasks.domain.Description;
+import com.codurance.training.tasks.domain.TaskId;
+import com.codurance.training.tasks.domain.Task;
+import com.codurance.training.tasks.records.TaskRecord;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -8,6 +13,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public final class TaskList {
     private static final String QUIT = "quit";
@@ -23,8 +29,12 @@ public final class TaskList {
     }
 
     public TaskList() {
-        this.in = new BufferedReader(new InputStreamReader(System.in));
-        this.out = new PrintWriter(System.out);
+        this(new BufferedReader(new InputStreamReader(System.in)), new PrintWriter(System.out));
+    }
+
+    public TaskList(BufferedReader in, PrintWriter out) {
+        this.in = in;
+        this.out = out;
     }
 
     public void run() {
@@ -73,7 +83,8 @@ public final class TaskList {
         for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
             out.println(project.getKey());
             for (Task task : project.getValue()) {
-                out.printf("    [%c] %d: %s%n", (task.isDone() ? 'x' : ' '), task.getId(), task.getDescription());
+                TaskRecord record = task.toRecord();
+                out.printf("    [%c] %s: %s%n", (record.isDone() ? 'x' : ' '), record.getId(), record.getDescription());
             }
             out.println();
         }
@@ -101,7 +112,7 @@ public final class TaskList {
             out.println();
             return;
         }
-        projectTasks.add(new Task(nextId(), description, false));
+        projectTasks.add(new Task(new TaskId(nextId()), new Description(description)));
     }
 
     private void check(String idString) {
@@ -116,8 +127,13 @@ public final class TaskList {
         int id = Integer.parseInt(idString);
         for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
             for (Task task : project.getValue()) {
-                if (task.getId() == id) {
-                    task.setDone(done);
+                Optional<Task> found = task.withId(new TaskId(id));
+                if (found.isPresent()) {
+                    if (done) {
+                        found.get().check();
+                    } else {
+                        found.get().uncheck();
+                    }
                     return;
                 }
             }
