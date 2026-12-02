@@ -9,6 +9,7 @@ public final class Task {
     private final TaskId id;
     private final Description description;
     private boolean done;
+    private Optional<Date> deadline = Optional.empty();
 
     public Task(TaskId id, Description description) {
         this.id = id;
@@ -21,6 +22,10 @@ public final class Task {
 
     public void uncheck() {
         done = false;
+    }
+
+    public void setDeadline(Date deadline) {
+        this.deadline = Optional.of(deadline);
     }
 
     /** La propia tarea si tiene ese ID; vacío en caso contrario. */

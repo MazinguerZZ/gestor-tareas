@@ -29,6 +29,10 @@ public final class Projects {
         findTask(id).uncheck();
     }
 
+    public void setDeadline(TaskId id, Date deadline) {
+        findTask(id).setDeadline(deadline);
+    }
+
     public void report(ProjectsReport report) {
         for (Project project : projects.values()) {
             report.project(project.toRecord());

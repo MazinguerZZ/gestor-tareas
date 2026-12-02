@@ -2,6 +2,7 @@ package com.codurance.training.tasks;
 
 import com.codurance.training.tasks.domain.Description;
 import com.codurance.training.tasks.domain.BusinessError;
+import com.codurance.training.tasks.domain.Date;
 import com.codurance.training.tasks.domain.TaskId;
 import com.codurance.training.tasks.domain.ProjectsReport;
 import com.codurance.training.tasks.domain.ProjectName;
@@ -13,6 +14,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.time.LocalDate;
 
 /**
  * Punto de entrada de la aplicación y única clase que conoce la consola (infraestructura):
@@ -72,6 +74,9 @@ public final class TaskList {
             case "uncheck":
                 uncheck(commandAndRest[1]);
                 break;
+            case "deadline":
+                deadline(commandAndRest[1]);
+                break;
             case "help":
                 help();
                 break;
@@ -127,6 +132,16 @@ public final class TaskList {
         }
     }
 
+    private void deadline(String commandLine) {
+        String[] idAndDate = commandLine.split(" ", 2);
+        int id = Integer.parseInt(idAndDate[0]);
+        try {
+            projects.setDeadline(new TaskId(id), new Date(LocalDate.parse(idAndDate[1])));
+        } catch (BusinessError e) {
+            taskNotFound(id);
+        }
+    }
+
     private void taskNotFound(int id) {
         output.printf("Could not find a task with an ID of %d.", id);
         output.println();
@@ -139,6 +154,7 @@ public final class TaskList {
         output.println("  add task <project name> <task description>");
         output.println("  check <task ID>");
         output.println("  uncheck <task ID>");
+        output.println("  deadline <task ID> <yyyy-MM-dd>");
         output.println();
     }
 
