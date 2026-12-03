@@ -43,6 +43,10 @@ public final class Task {
         return deadline.flatMap(date -> date.ifDueToday(clock)).map(date -> this);
     }
 
+    Optional<Date> deadline() {
+        return deadline;
+    }
+
     Date created() {
         return created;
     }

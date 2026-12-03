@@ -108,6 +108,18 @@ public final class ProjectsTest {
         assertThat(report.lines, contains("2026-12-01", "[ ] 1 primera", "[ ] 3 tercera", "2026-12-02", "[ ] 2 segunda"));
     }
 
+    @Test
+    public void groupsByDeadlineAndLeavesTasksWithoutOneLast() {
+        create("a", "lejana", "sin plazo", "cercana");
+        projects.setDeadline(new TaskId("1"), new Date(TODAY.plusDays(9)));
+        projects.setDeadline(new TaskId("3"), new Date(TODAY.plusDays(1)));
+
+        projects.report(new ViewByDeadline(), report);
+
+        assertThat(report.lines, contains("2026-12-03", "[ ] 3 cercana", "2026-12-11", "[ ] 1 lejana",
+                "No deadline", "[ ] 2 sin plazo"));
+    }
+
     private static final class Report implements GroupsReport {
         final List<String> lines = new ArrayList<>();
 
