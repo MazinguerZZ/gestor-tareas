@@ -8,6 +8,7 @@ import com.codurance.training.tasks.domain.GroupsReport;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.Projects;
 import com.codurance.training.tasks.domain.Clock;
+import com.codurance.training.tasks.domain.View;
 import com.codurance.training.tasks.domain.ViewByProject;
 import com.codurance.training.tasks.records.GroupRecord;
 import com.codurance.training.tasks.records.TaskRecord;
@@ -17,6 +18,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -32,6 +35,7 @@ public final class TaskList {
     private final BufferedReader input;
     private final PrintWriter output;
     private final Clock clock;
+    private final Map<String, View> views = new HashMap<>();
 
     public static void main(String[] args) throws Exception {
         new TaskList().run();
@@ -49,6 +53,7 @@ public final class TaskList {
         this.input = input;
         this.output = output;
         this.clock = clock;
+        views.put("by project", new ViewByProject());
     }
 
     public void run() {
@@ -72,8 +77,8 @@ public final class TaskList {
         String[] commandAndRest = commandLine.split(" ", 2);
         String command = commandAndRest[0];
         switch (command) {
-            case "show":
-                show();
+            case "view":
+                view(commandAndRest[1]);
                 break;
             case "add":
                 add(commandAndRest[1]);
@@ -102,8 +107,14 @@ public final class TaskList {
         }
     }
 
-    private void show() {
-        projects.report(new ViewByProject(), new Console());
+    private void view(String criterion) {
+        View view = views.get(criterion);
+        if (view == null) {
+            output.printf("I don't know what the view \"%s\" is.", criterion);
+            output.println();
+            return;
+        }
+        projects.report(view, new Console());
     }
 
     private void today() {
@@ -195,7 +206,7 @@ public final class TaskList {
 
     private void help() {
         output.println("Commands:");
-        output.println("  show");
+        output.println("  view by project");
         output.println("  add project <project name>");
         output.println("  add task <project name> [--id <task ID>] <task description>");
         output.println("  check <task ID>");
