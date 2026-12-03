@@ -21,7 +21,7 @@ public final class ApplicationTest {
                 "Commands:",
                 "  show",
                 "  add project <project name>",
-                "  add task <project name> <task description>",
+                "  add task <project name> [--id <task ID>] <task description>",
                 "  check <task ID>",
                 "  uncheck <task ID>",
                 "  deadline <task ID> <yyyy-MM-dd>",
@@ -88,6 +88,33 @@ public final class ApplicationTest {
                 "    [ ] 1: Hoy",
                 ""),
                 execute("add project casa", "add task casa Hoy", "add task casa Hecha", "add task casa Manana", "add task casa Sin plazo", "deadline 1 2026-12-02", "deadline 2 2026-12-02", "deadline 3 2026-12-03", "check 2", "today"));
+    }
+
+    @Test
+    public void createsATaskWithACustomId() {
+        assertEquals(output(
+                "casa",
+                "    [ ] 1: Barrer",
+                "    [x] pan: Comprar pan",
+                ""),
+                execute("add project casa", "add task casa Barrer", "add task casa --id pan Comprar pan", "check pan", "show"));
+    }
+
+    @Test
+    public void rejectsIdsWithSpecialCharacters() {
+        assertEquals(output(
+                "\"comprar-pan\" is not a valid task ID. Use only letters and digits.",
+                "\"a_b\" is not a valid task ID. Use only letters and digits.",
+                "casa",
+                ""),
+                execute("add project casa", "add task casa --id comprar-pan Algo", "check a_b", "show"));
+    }
+
+    @Test
+    public void rejectsADuplicateId() {
+        assertEquals(output(
+                "There is already a task with an ID of pan."),
+                execute("add project casa", "add task casa --id pan Comprar pan", "add task casa --id pan Otra"));
     }
 
     /** Ejecuta los comandos (seguidos de "quit") y devuelve lo que sale por consola, sin los "> " de espera. */
