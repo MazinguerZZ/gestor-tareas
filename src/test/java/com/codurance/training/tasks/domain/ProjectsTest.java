@@ -1,6 +1,6 @@
 package com.codurance.training.tasks.domain;
 
-import com.codurance.training.tasks.records.ProjectRecord;
+import com.codurance.training.tasks.records.GroupRecord;
 import com.codurance.training.tasks.records.TaskRecord;
 import org.junit.Test;
 
@@ -29,7 +29,7 @@ public final class ProjectsTest {
         create("b", "primera");
         projects.addTask(new ProjectName("a"), new Description("segunda"));
 
-        projects.report(report);
+        projects.report(new ViewByProject(), report);
 
         assertThat(report.lines, contains("a", "[ ] 2 segunda", "b", "[ ] 1 primera"));
     }
@@ -39,9 +39,9 @@ public final class ProjectsTest {
         create("a", "tarea");
 
         projects.check(new TaskId("1"));
-        projects.report(report);
+        projects.report(new ViewByProject(), report);
         projects.uncheck(new TaskId("1"));
-        projects.report(report);
+        projects.report(new ViewByProject(), report);
 
         assertThat(report.lines, contains("a", "[x] 1 tarea", "a", "[ ] 1 tarea"));
     }
@@ -69,7 +69,7 @@ public final class ProjectsTest {
         projects.addTask(new ProjectName("a"), new TaskId("1"), new Description("personalizada"));
         projects.addTask(new ProjectName("a"), new Description("automatica"));
 
-        projects.report(report);
+        projects.report(new ViewByProject(), report);
 
         assertThat(report.lines, contains("a", "[ ] 1 personalizada", "[ ] 2 automatica"));
     }
@@ -87,18 +87,18 @@ public final class ProjectsTest {
         create("a", "primera", "segunda");
 
         projects.delete(new TaskId("1"));
-        projects.report(report);
+        projects.report(new ViewByProject(), report);
 
         assertThat(report.lines, contains("a", "[ ] 2 segunda"));
     }
 
-    private static final class Report implements ProjectsReport {
+    private static final class Report implements GroupsReport {
         final List<String> lines = new ArrayList<>();
 
         @Override
-        public void project(ProjectRecord project) {
-            lines.add(project.getName());
-            for (TaskRecord task : project.getTasks()) {
+        public void group(GroupRecord group) {
+            lines.add(group.getTitle());
+            for (TaskRecord task : group.getTasks()) {
                 lines.add((task.isDone() ? "[x] " : "[ ] ") + task.getId() + " " + task.getDescription());
             }
         }

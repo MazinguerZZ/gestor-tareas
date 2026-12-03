@@ -3,6 +3,7 @@ package com.codurance.training.tasks.domain;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /** Raíz del modelo: conoce todos los proyectos y sus tareas, reparte los IDs y ejecuta las órdenes. */
 public final class Projects {
@@ -52,16 +53,18 @@ public final class Projects {
         }
     }
 
-    public void report(ProjectsReport report) {
+    public void report(View view, GroupsReport report) {
+        view.report(this, report);
+    }
+
+    public void reportDueToday(Clock clock, GroupsReport report) {
         for (Project project : projects.values()) {
-            report.project(project.toRecord());
+            project.isDueToday(clock).ifPresent(report::group);
         }
     }
 
-    public void reportDueToday(Clock clock, ProjectsReport report) {
-        for (Project project : projects.values()) {
-            project.isDueToday(clock).ifPresent(report::project);
-        }
+    void forEachProject(Consumer<Project> action) {
+        projects.values().forEach(action);
     }
 
     private Project findProject(ProjectName name) {

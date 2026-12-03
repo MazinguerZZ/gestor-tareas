@@ -1,6 +1,6 @@
 package com.codurance.training.tasks.domain;
 
-import com.codurance.training.tasks.records.ProjectRecord;
+import com.codurance.training.tasks.records.GroupRecord;
 import com.codurance.training.tasks.records.TaskRecord;
 
 import java.util.ArrayList;
@@ -35,7 +35,7 @@ final class Project {
     }
 
     /** El proyecto solo con sus tareas pendientes que vencen hoy; vacío si no tiene ninguna. */
-    Optional<ProjectRecord> isDueToday(Clock clock) {
+    Optional<GroupRecord> isDueToday(Clock clock) {
         List<TaskRecord> records = new ArrayList<>();
         for (Task task : tasks) {
             task.isDueToday(clock).ifPresent(dueOn -> records.add(dueOn.toRecord()));
@@ -43,14 +43,14 @@ final class Project {
         if (records.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(new ProjectRecord(name.toString(), records));
+        return Optional.of(new GroupRecord(name.toString(), records));
     }
 
-    ProjectRecord toRecord() {
+    GroupRecord toRecord() {
         List<TaskRecord> records = new ArrayList<>();
         for (Task task : tasks) {
             records.add(task.toRecord());
         }
-        return new ProjectRecord(name.toString(), records);
+        return new GroupRecord(name.toString(), records);
     }
 }

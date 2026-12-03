@@ -4,11 +4,12 @@ import com.codurance.training.tasks.domain.Description;
 import com.codurance.training.tasks.domain.BusinessError;
 import com.codurance.training.tasks.domain.Date;
 import com.codurance.training.tasks.domain.TaskId;
-import com.codurance.training.tasks.domain.ProjectsReport;
+import com.codurance.training.tasks.domain.GroupsReport;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.Projects;
 import com.codurance.training.tasks.domain.Clock;
-import com.codurance.training.tasks.records.ProjectRecord;
+import com.codurance.training.tasks.domain.ViewByProject;
+import com.codurance.training.tasks.records.GroupRecord;
 import com.codurance.training.tasks.records.TaskRecord;
 
 import java.io.BufferedReader;
@@ -102,7 +103,7 @@ public final class TaskList {
     }
 
     private void show() {
-        projects.report(new Console());
+        projects.report(new ViewByProject(), new Console());
     }
 
     private void today() {
@@ -210,12 +211,12 @@ public final class TaskList {
         output.println();
     }
 
-    /** Escribe en la consola los proyectos que le entrega el dominio. */
-    private final class Console implements ProjectsReport {
+    /** Escribe en la consola los grupos de tareas que le entrega el dominio. */
+    private final class Console implements GroupsReport {
         @Override
-        public void project(ProjectRecord project) {
-            output.println(project.getName());
-            for (TaskRecord task : project.getTasks()) {
+        public void group(GroupRecord group) {
+            output.println(group.getTitle());
+            for (TaskRecord task : group.getTasks()) {
                 output.printf("    [%c] %s: %s%n", (task.isDone() ? 'x' : ' '), task.getId(), task.getDescription());
             }
             output.println();
