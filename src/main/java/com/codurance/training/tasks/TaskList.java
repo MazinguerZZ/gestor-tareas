@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.time.LocalDate;
+import java.util.function.Consumer;
 
 /**
  * Punto de entrada de la aplicación y única clase que conoce la consola (infraestructura):
@@ -24,6 +25,7 @@ import java.time.LocalDate;
  */
 public final class TaskList {
     private static final String QUIT = "quit";
+    private static final String ID_OPTION = "--id ";
 
     private final Projects projects = new Projects();
     private final BufferedReader input;
@@ -111,7 +113,12 @@ public final class TaskList {
             addProject(subcommandAndRest[1]);
         } else if (subcommand.equals("task")) {
             String[] projectAndTask = subcommandAndRest[1].split(" ", 2);
-            addTask(projectAndTask[0], projectAndTask[1]);
+            if (projectAndTask[1].startsWith(ID_OPTION)) {
+                String[] idAndDescription = projectAndTask[1].substring(ID_OPTION.length()).split(" ", 2);
+                addTask(projectAndTask[0], idAndDescription[0], idAndDescription[1]);
+            } else {
+                addTask(projectAndTask[0], projectAndTask[1]);
+            }
         }
     }
 
@@ -123,41 +130,58 @@ public final class TaskList {
         try {
             projects.addTask(new ProjectName(project), new Description(description));
         } catch (BusinessError e) {
-            output.printf("Could not find a project with the name \"%s\".", project);
-            output.println();
+            showError(e, project, "");
         }
     }
 
-    private void check(String idText) {
-        int id = Integer.parseInt(idText);
+    private void addTask(String project, String id, String description) {
         try {
-            projects.check(new TaskId(Integer.toString(id)));
+            projects.addTask(new ProjectName(project), new TaskId(id), new Description(description));
         } catch (BusinessError e) {
-            taskNotFound(id);
+            showError(e, project, id);
         }
     }
 
-    private void uncheck(String idText) {
-        int id = Integer.parseInt(idText);
-        try {
-            projects.uncheck(new TaskId(Integer.toString(id)));
-        } catch (BusinessError e) {
-            taskNotFound(id);
-        }
+    private void check(String id) {
+        withTask(id, projects::check);
+    }
+
+    private void uncheck(String id) {
+        withTask(id, projects::uncheck);
     }
 
     private void deadline(String commandLine) {
         String[] idAndDate = commandLine.split(" ", 2);
-        int id = Integer.parseInt(idAndDate[0]);
+        LocalDate day = LocalDate.parse(idAndDate[1]);
+        withTask(idAndDate[0], id -> projects.setDeadline(id, new Date(day)));
+    }
+
+    /** Ejecuta la acción sobre la tarea con ese ID y, si falla, explica el motivo al usuario. */
+    private void withTask(String id, Consumer<TaskId> action) {
         try {
-            projects.setDeadline(new TaskId(Integer.toString(id)), new Date(LocalDate.parse(idAndDate[1])));
+            action.accept(new TaskId(id));
         } catch (BusinessError e) {
-            taskNotFound(id);
+            showError(e, "", id);
         }
     }
 
-    private void taskNotFound(int id) {
-        output.printf("Could not find a task with an ID of %d.", id);
+    private void showError(BusinessError error, String project, String id) {
+        switch (error.reason()) {
+            case PROJECT_NOT_FOUND:
+                output.printf("Could not find a project with the name \"%s\".", project);
+                break;
+            case TASK_NOT_FOUND:
+                output.printf("Could not find a task with an ID of %s.", id);
+                break;
+            case INVALID_ID:
+                output.printf("\"%s\" is not a valid task ID. Use only letters and digits.", id);
+                break;
+            case DUPLICATE_ID:
+                output.printf("There is already a task with an ID of %s.", id);
+                break;
+            default:
+                throw error;
+        }
         output.println();
     }
 
@@ -165,7 +189,7 @@ public final class TaskList {
         output.println("Commands:");
         output.println("  show");
         output.println("  add project <project name>");
-        output.println("  add task <project name> <task description>");
+        output.println("  add task <project name> [--id <task ID>] <task description>");
         output.println("  check <task ID>");
         output.println("  uncheck <task ID>");
         output.println("  deadline <task ID> <yyyy-MM-dd>");

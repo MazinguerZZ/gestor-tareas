@@ -6,7 +6,7 @@ package com.codurance.training.tasks.domain;
  */
 public final class BusinessError extends RuntimeException {
     public enum Reason {
-        PROJECT_NOT_FOUND, TASK_NOT_FOUND
+        PROJECT_NOT_FOUND, TASK_NOT_FOUND, INVALID_ID, DUPLICATE_ID
     }
 
     private final Reason reason;
@@ -22,6 +22,14 @@ public final class BusinessError extends RuntimeException {
 
     public static BusinessError taskNotFound() {
         return new BusinessError(Reason.TASK_NOT_FOUND);
+    }
+
+    public static BusinessError invalidId() {
+        return new BusinessError(Reason.INVALID_ID);
+    }
+
+    public static BusinessError duplicateId() {
+        return new BusinessError(Reason.DUPLICATE_ID);
     }
 
     public Reason reason() {

@@ -18,6 +18,18 @@ public final class Projects {
         Project project = findProject(projectName);
         lastId++;
         TaskId id = new TaskId(Long.toString(lastId));
+        while (locateTask(id).isPresent()) {
+            lastId++;
+            id = new TaskId(Long.toString(lastId));
+        }
+        project.add(new Task(id, description));
+    }
+
+    public void addTask(ProjectName projectName, TaskId id, Description description) {
+        Project project = findProject(projectName);
+        if (locateTask(id).isPresent()) {
+            throw BusinessError.duplicateId();
+        }
         project.add(new Task(id, description));
     }
 

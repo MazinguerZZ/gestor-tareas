@@ -63,6 +63,25 @@ public final class ProjectsTest {
         assertThat(report.lines, contains("a", "[ ] 1 hoy"));
     }
 
+    @Test
+    public void skipsNumbersTakenByCustomIds() {
+        create("a");
+        projects.addTask(new ProjectName("a"), new TaskId("1"), new Description("personalizada"));
+        projects.addTask(new ProjectName("a"), new Description("automatica"));
+
+        projects.report(report);
+
+        assertThat(report.lines, contains("a", "[ ] 1 personalizada", "[ ] 2 automatica"));
+    }
+
+    @Test(expected = BusinessError.class)
+    public void rejectsADuplicateId() {
+        create("a");
+        projects.addTask(new ProjectName("a"), new TaskId("1"), new Description("tarea"));
+
+        projects.addTask(new ProjectName("a"), new TaskId("1"), new Description("otra"));
+    }
+
     private static final class Report implements ProjectsReport {
         final List<String> lines = new ArrayList<>();
 

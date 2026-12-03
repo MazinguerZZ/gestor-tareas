@@ -11,4 +11,19 @@ public final class TaskIdTest {
         assertThat(new TaskId("7"), is(new TaskId("7")));
         assertThat(new TaskId("7").hashCode(), is(new TaskId("7").hashCode()));
     }
+
+    @Test
+    public void acceptsLettersAndDigits() {
+        new TaskId("Tarea2");
+    }
+
+    @Test(expected = BusinessError.class)
+    public void rejectsSpaces() {
+        new TaskId("comprar pan");
+    }
+
+    @Test(expected = BusinessError.class)
+    public void rejectsSpecialCharacters() {
+        new TaskId("comprar-pan");
+    }
 }

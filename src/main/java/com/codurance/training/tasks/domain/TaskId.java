@@ -1,10 +1,17 @@
 package com.codurance.training.tasks.domain;
 
-/** Identifica una tarea. */
+import java.util.regex.Pattern;
+
+/** Identifica una tarea. Solo admite letras y dígitos: sin espacios ni caracteres especiales. */
 public final class TaskId {
+    private static final Pattern VALID = Pattern.compile("[A-Za-z0-9]+");
+
     private final String value;
 
     public TaskId(String value) {
+        if (!VALID.matcher(value).matches()) {
+            throw BusinessError.invalidId();
+        }
         this.value = value;
     }
 
