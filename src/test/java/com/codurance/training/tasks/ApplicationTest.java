@@ -19,7 +19,7 @@ public final class ApplicationTest {
     public void showsHelp() {
         assertEquals(output(
                 "Commands:",
-                "  show",
+                "  view by project",
                 "  add project <project name>",
                 "  add task <project name> [--id <task ID>] <task description>",
                 "  check <task ID>",
@@ -41,7 +41,7 @@ public final class ApplicationTest {
                 "trabajo",
                 "    [ ] 3: Enviar informe",
                 ""),
-                execute("add project casa", "add task casa Comprar pan", "add task casa Barrer", "add project trabajo", "add task trabajo Enviar informe", "show"));
+                execute("add project casa", "add task casa Comprar pan", "add task casa Barrer", "add project trabajo", "add task trabajo Enviar informe", "view by project"));
     }
 
     @Test
@@ -53,7 +53,7 @@ public final class ApplicationTest {
                 "casa",
                 "    [ ] 1: Comprar pan",
                 ""),
-                execute("add project casa", "add task casa Comprar pan", "check 1", "show", "uncheck 1", "show"));
+                execute("add project casa", "add task casa Comprar pan", "check 1", "view by project", "uncheck 1", "view by project"));
     }
 
     @Test
@@ -68,6 +68,11 @@ public final class ApplicationTest {
         assertEquals(output(
                 "Could not find a project with the name \"nada\"."),
                 execute("add task nada Algo"));
+    }
+
+    @Test
+    public void warnsIfTheViewDoesNotExist() {
+        assertEquals(output("I don't know what the view \"by color\" is."), execute("view by color"));
     }
 
     @Test
@@ -98,7 +103,7 @@ public final class ApplicationTest {
                 "    [ ] 1: Barrer",
                 "    [x] pan: Comprar pan",
                 ""),
-                execute("add project casa", "add task casa Barrer", "add task casa --id pan Comprar pan", "check pan", "show"));
+                execute("add project casa", "add task casa Barrer", "add task casa --id pan Comprar pan", "check pan", "view by project"));
     }
 
     @Test
@@ -108,7 +113,7 @@ public final class ApplicationTest {
                 "\"a_b\" is not a valid task ID. Use only letters and digits.",
                 "casa",
                 ""),
-                execute("add project casa", "add task casa --id comprar-pan Algo", "check a_b", "show"));
+                execute("add project casa", "add task casa --id comprar-pan Algo", "check a_b", "view by project"));
     }
 
     @Test
@@ -124,7 +129,7 @@ public final class ApplicationTest {
                 "casa",
                 "    [ ] 2: Barrer",
                 ""),
-                execute("add project casa", "add task casa Comprar pan", "add task casa Barrer", "delete 1", "show"));
+                execute("add project casa", "add task casa Comprar pan", "add task casa Barrer", "delete 1", "view by project"));
     }
 
     @Test
