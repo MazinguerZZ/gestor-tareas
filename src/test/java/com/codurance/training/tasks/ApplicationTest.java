@@ -21,6 +21,7 @@ public final class ApplicationTest {
                 "Commands:",
                 "  view by project",
                 "  view by date",
+                "  view by deadline",
                 "  add project <project name>",
                 "  add task <project name> [--id <task ID>] <task description>",
                 "  check <task ID>",
@@ -149,6 +150,22 @@ public final class ApplicationTest {
                 "    [x] 3: Barrer",
                 ""),
                 execute("add project casa", "add project trabajo", "add task casa Comprar pan", "add task trabajo Enviar informe", "add task casa Barrer", "check 3", "view by date"));
+    }
+
+    @Test
+    public void viewByDeadlineSortsByDeadlineAndLeavesTasksWithoutOneLast() {
+        assertEquals(output(
+                "2026-12-03",
+                "    [ ] 2: Enviar informe",
+                "",
+                "2026-12-24",
+                "    [ ] 1: Comprar pan",
+                "    [ ] 4: Fregar",
+                "",
+                "No deadline",
+                "    [ ] 3: Barrer",
+                ""),
+                execute("add project casa", "add task casa Comprar pan", "add task casa Enviar informe", "add task casa Barrer", "add task casa Fregar", "deadline 1 2026-12-24", "deadline 2 2026-12-03", "deadline 4 2026-12-24", "view by deadline"));
     }
 
     /** Ejecuta los comandos (seguidos de "quit") y devuelve lo que sale por consola, sin los "> " de espera. */
