@@ -31,10 +31,9 @@ public final class TaskList {
     private static final String QUIT = "quit";
     private static final String ID_OPTION = "--id ";
 
-    private final Projects projects = new Projects();
+    private final Projects projects;
     private final BufferedReader input;
     private final PrintWriter output;
-    private final Clock clock;
     private final Map<String, View> views = new HashMap<>();
 
     public static void main(String[] args) throws Exception {
@@ -52,7 +51,7 @@ public final class TaskList {
     public TaskList(BufferedReader input, PrintWriter output, Clock clock) {
         this.input = input;
         this.output = output;
-        this.clock = clock;
+        this.projects = new Projects(clock);
         views.put("by project", new ViewByProject());
     }
 
@@ -118,7 +117,7 @@ public final class TaskList {
     }
 
     private void today() {
-        projects.reportDueToday(clock, new Console());
+        projects.reportDueToday(new Console());
     }
 
     private void add(String commandLine) {

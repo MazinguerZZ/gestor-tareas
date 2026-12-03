@@ -13,7 +13,7 @@ import static org.hamcrest.Matchers.contains;
 
 public final class ProjectsTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 2);
-    private final Projects projects = new Projects();
+    private final Projects projects = new Projects(() -> TODAY);
     private final Report report = new Report();
 
     private void create(String project, String... tasks) {
@@ -58,7 +58,7 @@ public final class ProjectsTest {
         projects.setDeadline(new TaskId("1"), new Date(TODAY));
         projects.setDeadline(new TaskId("2"), new Date(TODAY.plusDays(1)));
 
-        projects.reportDueToday(() -> TODAY, report);
+        projects.reportDueToday(report);
 
         assertThat(report.lines, contains("a", "[ ] 1 hoy"));
     }

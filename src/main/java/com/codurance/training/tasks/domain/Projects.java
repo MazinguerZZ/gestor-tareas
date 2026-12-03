@@ -8,7 +8,12 @@ import java.util.function.Consumer;
 /** Raíz del modelo: conoce todos los proyectos y sus tareas, reparte los IDs y ejecuta las órdenes. */
 public final class Projects {
     private final Map<ProjectName, Project> projects = new LinkedHashMap<>();
+    private final Clock clock;
     private long lastId = 0;
+
+    public Projects(Clock clock) {
+        this.clock = clock;
+    }
 
     public void addProject(ProjectName name) {
         projects.put(name, new Project(name));
@@ -57,7 +62,7 @@ public final class Projects {
         view.report(this, report);
     }
 
-    public void reportDueToday(Clock clock, GroupsReport report) {
+    public void reportDueToday(GroupsReport report) {
         for (Project project : projects.values()) {
             project.isDueToday(clock).ifPresent(report::group);
         }
