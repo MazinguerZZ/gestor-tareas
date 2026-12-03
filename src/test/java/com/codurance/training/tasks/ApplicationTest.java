@@ -20,6 +20,7 @@ public final class ApplicationTest {
         assertEquals(output(
                 "Commands:",
                 "  view by project",
+                "  view by date",
                 "  add project <project name>",
                 "  add task <project name> [--id <task ID>] <task description>",
                 "  check <task ID>",
@@ -137,6 +138,17 @@ public final class ApplicationTest {
         assertEquals(output(
                 "Could not find a task with an ID of 42."),
                 execute("delete 42"));
+    }
+
+    @Test
+    public void viewByDateGroupsTasksByCreationDate() {
+        assertEquals(output(
+                "2026-12-02",
+                "    [ ] 1: Comprar pan",
+                "    [ ] 2: Enviar informe",
+                "    [x] 3: Barrer",
+                ""),
+                execute("add project casa", "add project trabajo", "add task casa Comprar pan", "add task trabajo Enviar informe", "add task casa Barrer", "check 3", "view by date"));
     }
 
     /** Ejecuta los comandos (seguidos de "quit") y devuelve lo que sale por consola, sin los "> " de espera. */
