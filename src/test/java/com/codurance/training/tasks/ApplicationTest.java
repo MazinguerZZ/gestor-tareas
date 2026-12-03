@@ -26,6 +26,7 @@ public final class ApplicationTest {
                 "  uncheck <task ID>",
                 "  deadline <task ID> <yyyy-MM-dd>",
                 "  today",
+                "  delete <task ID>",
                 ""),
                 execute("help"));
     }
@@ -115,6 +116,22 @@ public final class ApplicationTest {
         assertEquals(output(
                 "There is already a task with an ID of pan."),
                 execute("add project casa", "add task casa --id pan Comprar pan", "add task casa --id pan Otra"));
+    }
+
+    @Test
+    public void deletesATask() {
+        assertEquals(output(
+                "casa",
+                "    [ ] 2: Barrer",
+                ""),
+                execute("add project casa", "add task casa Comprar pan", "add task casa Barrer", "delete 1", "show"));
+    }
+
+    @Test
+    public void warnsIfTheTaskDoesNotExistOnDelete() {
+        assertEquals(output(
+                "Could not find a task with an ID of 42."),
+                execute("delete 42"));
     }
 
     /** Ejecuta los comandos (seguidos de "quit") y devuelve lo que sale por consola, sin los "> " de espera. */
