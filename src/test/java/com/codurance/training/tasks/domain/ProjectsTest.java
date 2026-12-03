@@ -82,6 +82,16 @@ public final class ProjectsTest {
         projects.addTask(new ProjectName("a"), new TaskId("1"), new Description("otra"));
     }
 
+    @Test
+    public void deletesATaskAndKeepsTheOthers() {
+        create("a", "primera", "segunda");
+
+        projects.delete(new TaskId("1"));
+        projects.report(report);
+
+        assertThat(report.lines, contains("a", "[ ] 2 segunda"));
+    }
+
     private static final class Report implements ProjectsReport {
         final List<String> lines = new ArrayList<>();
 

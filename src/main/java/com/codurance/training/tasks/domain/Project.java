@@ -20,6 +20,10 @@ final class Project {
         tasks.add(task);
     }
 
+    void delete(TaskId id) {
+        tasks.removeIf(task -> task.withId(id).isPresent());
+    }
+
     Optional<Task> find(TaskId id) {
         for (Task task : tasks) {
             Optional<Task> found = task.withId(id);

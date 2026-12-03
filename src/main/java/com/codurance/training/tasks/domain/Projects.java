@@ -45,6 +45,13 @@ public final class Projects {
         findTask(id).setDeadline(deadline);
     }
 
+    public void delete(TaskId id) {
+        findTask(id);
+        for (Project project : projects.values()) {
+            project.delete(id);
+        }
+    }
+
     public void report(ProjectsReport report) {
         for (Project project : projects.values()) {
             report.project(project.toRecord());

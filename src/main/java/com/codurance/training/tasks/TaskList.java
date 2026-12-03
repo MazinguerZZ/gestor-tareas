@@ -89,6 +89,9 @@ public final class TaskList {
             case "today":
                 today();
                 break;
+            case "delete":
+                delete(commandAndRest[1]);
+                break;
             case "help":
                 help();
                 break;
@@ -150,6 +153,10 @@ public final class TaskList {
         withTask(id, projects::uncheck);
     }
 
+    private void delete(String id) {
+        withTask(id, projects::delete);
+    }
+
     private void deadline(String commandLine) {
         String[] idAndDate = commandLine.split(" ", 2);
         LocalDate day = LocalDate.parse(idAndDate[1]);
@@ -194,6 +201,7 @@ public final class TaskList {
         output.println("  uncheck <task ID>");
         output.println("  deadline <task ID> <yyyy-MM-dd>");
         output.println("  today");
+        output.println("  delete <task ID>");
         output.println();
     }
 
