@@ -168,6 +168,23 @@ public final class ApplicationTest {
                 execute("add project casa", "add task casa Comprar pan", "add task casa Enviar informe", "add task casa Barrer", "add task casa Fregar", "deadline 1 2026-12-24", "deadline 2 2026-12-03", "deadline 4 2026-12-24", "view by deadline"));
     }
 
+    @Test
+    public void warnsAboutIncompleteOrUnknownCommands() {
+        assertEquals(output(
+                "I could not understand \"view\". Type \"help\" to see the commands.",
+                "I could not understand \"delete\". Type \"help\" to see the commands.",
+                "I could not understand \"add task casa\". Type \"help\" to see the commands.",
+                "I could not understand \"add task casa --id uno\". Type \"help\" to see the commands.",
+                "I could not understand \"add color rojo\". Type \"help\" to see the commands."),
+                execute("view", "delete", "add task casa", "add task casa --id uno", "add color rojo"));
+    }
+
+    @Test
+    public void warnsAboutAnInvalidDeadline() {
+        assertEquals(output("I could not understand \"deadline 1 mañana\". Type \"help\" to see the commands."),
+                execute("add project casa", "add task casa Comprar pan", "deadline 1 mañana"));
+    }
+
     /** Ejecuta los comandos (seguidos de "quit") y devuelve lo que sale por consola, sin los "> " de espera. */
     private static String execute(String... commands) {
         StringWriter console = new StringWriter();
