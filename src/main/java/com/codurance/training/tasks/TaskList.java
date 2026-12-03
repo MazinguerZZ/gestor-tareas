@@ -9,6 +9,7 @@ import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.Projects;
 import com.codurance.training.tasks.domain.Clock;
 import com.codurance.training.tasks.domain.View;
+import com.codurance.training.tasks.domain.ViewByCreationDate;
 import com.codurance.training.tasks.domain.ViewByProject;
 import com.codurance.training.tasks.records.GroupRecord;
 import com.codurance.training.tasks.records.TaskRecord;
@@ -53,6 +54,7 @@ public final class TaskList {
         this.output = output;
         this.projects = new Projects(clock);
         views.put("by project", new ViewByProject());
+        views.put("by date", new ViewByCreationDate());
     }
 
     public void run() {
@@ -206,6 +208,7 @@ public final class TaskList {
     private void help() {
         output.println("Commands:");
         output.println("  view by project");
+        output.println("  view by date");
         output.println("  add project <project name>");
         output.println("  add task <project name> [--id <task ID>] <task description>");
         output.println("  check <task ID>");

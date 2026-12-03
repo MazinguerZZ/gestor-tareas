@@ -92,6 +92,22 @@ public final class ProjectsTest {
         assertThat(report.lines, contains("a", "[ ] 2 segunda"));
     }
 
+    @Test
+    public void groupsByCreationDateOldestFirst() {
+        LocalDate[] day = {TODAY.minusDays(1)};
+        Projects withClock = new Projects(() -> day[0]);
+        withClock.addProject(new ProjectName("a"));
+        withClock.addTask(new ProjectName("a"), new Description("primera"));
+        day[0] = TODAY;
+        withClock.addTask(new ProjectName("a"), new Description("segunda"));
+        day[0] = TODAY.minusDays(1);
+        withClock.addTask(new ProjectName("a"), new Description("tercera"));
+
+        withClock.report(new ViewByCreationDate(), report);
+
+        assertThat(report.lines, contains("2026-12-01", "[ ] 1 primera", "[ ] 3 tercera", "2026-12-02", "[ ] 2 segunda"));
+    }
+
     private static final class Report implements GroupsReport {
         final List<String> lines = new ArrayList<>();
 

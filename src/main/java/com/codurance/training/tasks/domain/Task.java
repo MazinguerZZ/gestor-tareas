@@ -8,12 +8,14 @@ import java.util.Optional;
 public final class Task {
     private final TaskId id;
     private final Description description;
+    private final Date created;
     private boolean done;
     private Optional<Date> deadline = Optional.empty();
 
-    public Task(TaskId id, Description description) {
+    public Task(TaskId id, Description description, Date created) {
         this.id = id;
         this.description = description;
+        this.created = created;
     }
 
     public void check() {
@@ -39,6 +41,10 @@ public final class Task {
             return Optional.empty();
         }
         return deadline.flatMap(date -> date.ifDueToday(clock)).map(date -> this);
+    }
+
+    Date created() {
+        return created;
     }
 
     public TaskRecord toRecord() {

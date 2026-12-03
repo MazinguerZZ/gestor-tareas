@@ -1,6 +1,8 @@
 package com.codurance.training.tasks.domain;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -8,6 +10,7 @@ import java.util.function.Consumer;
 /** Raíz del modelo: conoce todos los proyectos y sus tareas, reparte los IDs y ejecuta las órdenes. */
 public final class Projects {
     private final Map<ProjectName, Project> projects = new LinkedHashMap<>();
+    private final List<Task> tasksInCreationOrder = new ArrayList<>();
     private final Clock clock;
     private long lastId = 0;
 
@@ -28,7 +31,7 @@ public final class Projects {
             lastId++;
             id = new TaskId(Long.toString(lastId));
         }
-        project.add(new Task(id, description));
+        record(project, new Task(id, description, new Date(clock.today())));
     }
 
     public void addTask(ProjectName projectName, TaskId id, Description description) {
@@ -36,7 +39,7 @@ public final class Projects {
         if (locateTask(id).isPresent()) {
             throw BusinessError.duplicateId();
         }
-        project.add(new Task(id, description));
+        record(project, new Task(id, description, new Date(clock.today())));
     }
 
     public void check(TaskId id) {
@@ -56,6 +59,7 @@ public final class Projects {
         for (Project project : projects.values()) {
             project.delete(id);
         }
+        tasksInCreationOrder.removeIf(task -> task.withId(id).isPresent());
     }
 
     public void report(View view, GroupsReport report) {
@@ -70,6 +74,15 @@ public final class Projects {
 
     void forEachProject(Consumer<Project> action) {
         projects.values().forEach(action);
+    }
+
+    void forEachTask(Consumer<Task> action) {
+        tasksInCreationOrder.forEach(action);
+    }
+
+    private void record(Project project, Task task) {
+        project.add(task);
+        tasksInCreationOrder.add(task);
     }
 
     private Project findProject(ProjectName name) {
