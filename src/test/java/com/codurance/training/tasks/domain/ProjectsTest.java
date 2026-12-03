@@ -38,9 +38,9 @@ public final class ProjectsTest {
     public void checksAndUnchecksATask() {
         create("a", "tarea");
 
-        projects.check(new TaskId(1));
+        projects.check(new TaskId("1"));
         projects.report(report);
-        projects.uncheck(new TaskId(1));
+        projects.uncheck(new TaskId("1"));
         projects.report(report);
 
         assertThat(report.lines, contains("a", "[x] 1 tarea", "a", "[ ] 1 tarea"));
@@ -48,15 +48,15 @@ public final class ProjectsTest {
 
     @Test(expected = BusinessError.class)
     public void rejectsCheckingAnUnknownTask() {
-        projects.check(new TaskId(1));
+        projects.check(new TaskId("1"));
     }
 
     @Test
     public void reportsOnlyPendingTasksDueToday() {
         create("a", "hoy", "manana");
         create("b", "sin plazo");
-        projects.setDeadline(new TaskId(1), new Date(TODAY));
-        projects.setDeadline(new TaskId(2), new Date(TODAY.plusDays(1)));
+        projects.setDeadline(new TaskId("1"), new Date(TODAY));
+        projects.setDeadline(new TaskId("2"), new Date(TODAY.plusDays(1)));
 
         projects.reportDueToday(() -> TODAY, report);
 

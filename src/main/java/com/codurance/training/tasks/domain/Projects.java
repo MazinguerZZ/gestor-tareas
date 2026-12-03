@@ -17,7 +17,7 @@ public final class Projects {
     public void addTask(ProjectName projectName, Description description) {
         Project project = findProject(projectName);
         lastId++;
-        TaskId id = new TaskId(lastId);
+        TaskId id = new TaskId(Long.toString(lastId));
         project.add(new Task(id, description));
     }
 

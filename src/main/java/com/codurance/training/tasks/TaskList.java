@@ -131,7 +131,7 @@ public final class TaskList {
     private void check(String idText) {
         int id = Integer.parseInt(idText);
         try {
-            projects.check(new TaskId(id));
+            projects.check(new TaskId(Integer.toString(id)));
         } catch (BusinessError e) {
             taskNotFound(id);
         }
@@ -140,7 +140,7 @@ public final class TaskList {
     private void uncheck(String idText) {
         int id = Integer.parseInt(idText);
         try {
-            projects.uncheck(new TaskId(id));
+            projects.uncheck(new TaskId(Integer.toString(id)));
         } catch (BusinessError e) {
             taskNotFound(id);
         }
@@ -150,7 +150,7 @@ public final class TaskList {
         String[] idAndDate = commandLine.split(" ", 2);
         int id = Integer.parseInt(idAndDate[0]);
         try {
-            projects.setDeadline(new TaskId(id), new Date(LocalDate.parse(idAndDate[1])));
+            projects.setDeadline(new TaskId(Integer.toString(id)), new Date(LocalDate.parse(idAndDate[1])));
         } catch (BusinessError e) {
             taskNotFound(id);
         }
