@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -69,10 +70,15 @@ public final class TaskList {
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
-            if (command.equals(QUIT)) {
+            if (command == null || command.equals(QUIT)) {
                 break;
             }
-            execute(command);
+            try {
+                execute(command);
+            } catch (MalformedCommand e) {
+                output.printf("I could not understand \"%s\". Type \"help\" to see the commands.", command);
+                output.println();
+            }
         }
     }
 
@@ -81,25 +87,25 @@ public final class TaskList {
         String command = commandAndRest[0];
         switch (command) {
             case "view":
-                view(commandAndRest[1]);
+                view(argumentOf(commandAndRest));
                 break;
             case "add":
-                add(commandAndRest[1]);
+                add(argumentOf(commandAndRest));
                 break;
             case "check":
-                check(commandAndRest[1]);
+                check(argumentOf(commandAndRest));
                 break;
             case "uncheck":
-                uncheck(commandAndRest[1]);
+                uncheck(argumentOf(commandAndRest));
                 break;
             case "deadline":
-                deadline(commandAndRest[1]);
+                deadline(argumentOf(commandAndRest));
                 break;
             case "today":
                 today();
                 break;
             case "delete":
-                delete(commandAndRest[1]);
+                delete(argumentOf(commandAndRest));
                 break;
             case "help":
                 help();
@@ -108,6 +114,23 @@ public final class TaskList {
                 unknownCommand(command);
                 break;
         }
+    }
+
+    /** El texto que acompaña al comando; si falta, el comando está mal formado. */
+    private static String argumentOf(String[] commandAndRest) {
+        if (commandAndRest.length < 2 || commandAndRest[1].isEmpty()) {
+            throw new MalformedCommand();
+        }
+        return commandAndRest[1];
+    }
+
+    /** Divide el texto en exactamente ese número de partes; si faltan, el comando está mal formado. */
+    private static String[] split(String text, int parts) {
+        String[] result = text.split(" ", parts);
+        if (result.length < parts || result[parts - 1].isEmpty()) {
+            throw new MalformedCommand();
+        }
+        return result;
     }
 
     private void view(String criterion) {
@@ -125,18 +148,20 @@ public final class TaskList {
     }
 
     private void add(String commandLine) {
-        String[] subcommandAndRest = commandLine.split(" ", 2);
+        String[] subcommandAndRest = split(commandLine, 2);
         String subcommand = subcommandAndRest[0];
         if (subcommand.equals("project")) {
             addProject(subcommandAndRest[1]);
         } else if (subcommand.equals("task")) {
-            String[] projectAndTask = subcommandAndRest[1].split(" ", 2);
+            String[] projectAndTask = split(subcommandAndRest[1], 2);
             if (projectAndTask[1].startsWith(ID_OPTION)) {
-                String[] idAndDescription = projectAndTask[1].substring(ID_OPTION.length()).split(" ", 2);
+                String[] idAndDescription = split(projectAndTask[1].substring(ID_OPTION.length()), 2);
                 addTask(projectAndTask[0], idAndDescription[0], idAndDescription[1]);
             } else {
                 addTask(projectAndTask[0], projectAndTask[1]);
             }
+        } else {
+            throw new MalformedCommand();
         }
     }
 
@@ -173,8 +198,13 @@ public final class TaskList {
     }
 
     private void deadline(String commandLine) {
-        String[] idAndDate = commandLine.split(" ", 2);
-        LocalDate day = LocalDate.parse(idAndDate[1]);
+        String[] idAndDate = split(commandLine, 2);
+        LocalDate day;
+        try {
+            day = LocalDate.parse(idAndDate[1]);
+        } catch (DateTimeParseException e) {
+            throw new MalformedCommand();
+        }
         withTask(idAndDate[0], id -> projects.setDeadline(id, new Date(day)));
     }
 
@@ -225,6 +255,10 @@ public final class TaskList {
     private void unknownCommand(String command) {
         output.printf("I don't know what the command \"%s\" is.", command);
         output.println();
+    }
+
+    /** Señala que el texto escrito por el usuario no es un comando completo y válido. */
+    private static final class MalformedCommand extends RuntimeException {
     }
 
     /** Escribe en la consola los grupos de tareas que le entrega el dominio. */
